@@ -1,0 +1,41 @@
+[
+  {
+    "id": "gye-mall-del-sol",
+    "name": "Mall del Sol",
+    "city": "Guayaquil",
+    "address": "Av. Juan Tanca Marengo",
+    "distanceKm": 1.2,
+    "capacity": 40,
+    "available": 26,
+    "inUse": 12,
+    "damaged": 2,
+    "online": true
+  },
+  {
+    "id": "uiocuenca",
+    "name": "Universidad de Cuenca",
+    "city": "Cuenca",
+    "address": "Av. 12 de Abril",
+    "distanceKm": 2.9,
+    "capacity": 28,
+    "available": 18,
+    "inUse": 8,
+    "damaged": 2,
+    "online": true
+  },
+  {
+    "id": "quito-carolina",
+    "name": "Parque La Carolina",
+    "city": "Quito",
+    "address": "Av. De los Shyris",
+    "distanceKm": 5.1,
+    "capacity": 50,
+    "available": 30,
+    "inUse": 15,
+    "damaged": 5,
+    "online": false
+  }
+]
+
+
+

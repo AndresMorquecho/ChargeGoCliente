@@ -1,0 +1,22 @@
+[
+  {
+    "id": "r-001",
+    "stationStart": "Mall del Sol",
+    "stationEnd": "Parque La Carolina",
+    "durationMin": 42,
+    "date": "2025-09-22T15:20:00.000Z",
+    "status": "devuelta",
+    "amount": 4.2
+  },
+  {
+    "id": "r-002",
+    "stationStart": "Universidad de Cuenca",
+    "durationMin": 15,
+    "date": "2025-10-01T17:40:00.000Z",
+    "status": "activa",
+    "amount": 1.5
+  }
+]
+
+
+
