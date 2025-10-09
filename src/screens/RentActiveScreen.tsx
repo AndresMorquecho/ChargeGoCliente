@@ -5,7 +5,11 @@ import { useApp } from "../context/AppContext";
 import { Colors } from "../ui/colors";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function RentActiveScreen() {
+interface Props {
+  onClose?: () => void;
+}
+
+export default function RentActiveScreen({ onClose }: Props) {
   const { activeRental, finishRental } = useApp();
   const [minutes, setMinutes] = React.useState(0);
   const [showFinish, setShowFinish] = React.useState(false);
@@ -52,7 +56,14 @@ export default function RentActiveScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: Colors.bg }]} edges={["top"]}>
-      <Text style={[styles.title, { marginTop: 12 }]}>Renta Activa</Text>
+      <View style={styles.header}>
+        <Text style={[styles.title, { marginTop: 12 }]}>Renta Activa</Text>
+        {onClose && (
+          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+            <Ionicons name="close" size={28} color={Colors.text} />
+          </TouchableOpacity>
+        )}
+      </View>
       {!activeRental ? (
         <View style={[styles.card, { alignItems: "center", backgroundColor: Colors.card, borderRadius: 16, shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 6, elevation: 1, borderWidth: 1, borderColor: Colors.border }] }>
           <Ionicons name="flash" size={48} color="#CEF5A4" />
@@ -130,6 +141,8 @@ function formatHMS(startAt: number) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, paddingBottom: 24 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  closeButton: { padding: 4 },
   title: { fontSize: 18, fontWeight: "800", marginBottom: 16, color: Colors.text },
   card: { backgroundColor: Colors.card, padding: 16, borderRadius: 12, shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 6, elevation: 1, borderWidth:1, borderColor: Colors.border },
   row: { fontSize: 16, color: Colors.text, marginBottom: 8 },

@@ -1,77 +1,122 @@
 import "react-native-gesture-handler";
 import "react-native-reanimated";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
 import { enableScreens } from "react-native-screens";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import HomeScreen from "./src/screens/HomeScreen";
-import QrScanScreen from "./src/screens/QrScanScreen";
+import { AppProvider, useApp } from "./src/context/AppContext";
+import OnboardingScreen from "./src/screens/OnboardingScreen";
+import AuthScreen from "./src/screens/AuthScreen";
+import MapScreen from "./src/screens/MapScreen";
+import CameraQRScreen from "./src/screens/CameraQRScreen";
 import RentActiveScreen from "./src/screens/RentActiveScreen";
-import { AppProvider } from "./src/context/AppContext";
-import ProfileScreen from "./src/screens/ProfileScreen";
-import WalletScreen from "./src/screens/WalletScreen";
-import PaymentMethodsScreen from "./src/screens/PaymentMethodsScreen";
+import HistoryScreen from "./src/screens/HistoryScreen";
+import { Modal } from "react-native";
 
 enableScreens();
 
 export type RootStackParamList = {
+  Onboarding: undefined;
   Auth: undefined;
-  MainTabs: undefined;
-  QrScan: undefined;
+  Map: undefined;
+  CameraQR: undefined;
+  RentActive: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const Tabs = createBottomTabNavigator();
 
-function MainTabs() {
+function AppNavigator() {
+  const { hasSeenOnboarding, isRegistered } = useApp();
+  const [showCamera, setShowCamera] = useState(false);
+  const [showRentActive, setShowRentActive] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+
+  const handleOnboardingComplete = () => {
+    // El estado se actualiza en el contexto
+  };
+
+  const handleAuthSuccess = () => {
+    setShowAuth(false);
+    // El estado se actualiza en el contexto
+  };
+
+  const handleScanPress = () => {
+    if (isRegistered) {
+      setShowCamera(true);
+    } else {
+      setShowAuth(true);
+    }
+  };
+
+  const handleScanSuccess = (stationName: string) => {
+    setShowCamera(false);
+    // Abrir historial directamente para ver la renta activa
+    setShowHistory(true);
+  };
+
+  const handleCloseCamera = () => {
+    setShowCamera(false);
+  };
+
+  const handleCloseRentActive = () => {
+    setShowRentActive(false);
+  };
+
+  const handleCloseAuth = () => {
+    setShowAuth(false);
+  };
+
+  const handleCloseHistory = () => {
+    setShowHistory(false);
+  };
+
   return (
-    <Tabs.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: "#B7D516",
-        tabBarInactiveTintColor: "#8E8E8E",
-        tabBarStyle: { backgroundColor: "#FFFFFF", borderTopColor: "#FFFFFF" },
-        tabBarIcon: ({ color, size }) => {
-          const map: Record<string, keyof typeof Ionicons.glyphMap> = {
-            Home: "home-outline",
-            QrScan: "qr-code-outline",
-            Rent: "flash-outline",
-            Profile: "person-circle-outline",
-          };
-          const name = map[route.name] ?? "ellipse-outline";
-          return <Ionicons name={name} size={size} color={color} />;
-        },
-      })}
-    >
-      <Tabs.Screen name="Home" component={HomeScreen} options={{ title: "Inicio" }} />
-      <Tabs.Screen name="QrScan" component={QrScanScreen} options={{ title: "Escanear" }} />
-      <Tabs.Screen name="Rent" component={RentActiveScreen} options={{ title: "Renta" }} />
-      <Tabs.Screen name="Profile" component={ProfileScreen} options={{ title: "Perfil" }} />
-    </Tabs.Navigator>
+    <>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {!hasSeenOnboarding ? (
+          <Stack.Screen name="Onboarding">
+            {(props) => <OnboardingScreen {...props} onComplete={handleOnboardingComplete} />}
+          </Stack.Screen>
+        ) : (
+          <Stack.Screen name="Map">
+            {(props) => <MapScreen {...props} onScanPress={handleScanPress} />}
+          </Stack.Screen>
+        )}
+      </Stack.Navigator>
+
+      {/* Auth Modal */}
+      <Modal visible={showAuth} animationType="slide" presentationStyle="pageSheet">
+        <AuthScreen onSuccess={handleAuthSuccess} onClose={handleCloseAuth} />
+      </Modal>
+
+      {/* Camera Modal */}
+      <Modal visible={showCamera} animationType="slide" presentationStyle="fullScreen">
+        <CameraQRScreen onClose={handleCloseCamera} onSuccess={handleScanSuccess} />
+      </Modal>
+
+      {/* Rent Active Modal */}
+      <Modal visible={showRentActive} animationType="slide" presentationStyle="pageSheet">
+        <RentActiveScreen onClose={handleCloseRentActive} />
+      </Modal>
+
+      {/* History Modal */}
+      <HistoryScreen visible={showHistory} onClose={handleCloseHistory} />
+    </>
   );
 }
 
 export default function App() {
-  const [isAuthenticated, setIsAuthenticated] = React.useState(true);
-
   return (
     <SafeAreaProvider>
       <AppProvider>
         <NavigationContainer>
           <StatusBar style="auto" />
-          <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="MainTabs" component={MainTabs} />
-            <Stack.Screen name="Wallet" component={WalletScreen} />
-            <Stack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
-          </Stack.Navigator>
+          <AppNavigator />
         </NavigationContainer>
       </AppProvider>
     </SafeAreaProvider>
   );
 }
-
-

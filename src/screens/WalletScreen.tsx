@@ -1,116 +1,312 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, FlatList, Modal, TextInput, ActivityIndicator } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useApp } from "../context/AppContext";
-import { useNavigation } from "@react-navigation/native";
-import { Colors } from "../ui/colors";
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { Colors } from '../ui/colors';
+import { useApp } from '../context/AppContext';
+import PaymentMethodsScreen from './PaymentMethodsScreen';
 
-export default function WalletScreen(){
-  const navigation = useNavigation<any>();
-  const { walletBalance, addBalance, walletHistory, card } = useApp();
-  const [otherOpen, setOtherOpen] = React.useState(false);
-  const [processing, setProcessing] = React.useState<"idle" | "running" | "done">("idle");
-  const [otherAmount, setOtherAmount] = React.useState("");
-  const [error, setError] = React.useState("");
+interface Props {
+  visible: boolean;
+  onClose: () => void;
+}
+
+export default function WalletScreen({ visible, onClose }: Props) {
+  const { walletBalance, addBalance, card } = useApp();
+  const [showRecharge, setShowRecharge] = useState(false);
+  const [showPaymentMethods, setShowPaymentMethods] = useState(false);
+  const [rechargeAmount, setRechargeAmount] = useState('');
+
+  const handleRechargePress = () => {
+    setShowRecharge(true);
+  };
+
+  const handleSelectPaymentMethod = () => {
+    setShowPaymentMethods(true);
+  };
+
+  const handleConfirmRecharge = () => {
+    const amount = parseFloat(rechargeAmount);
+    if (amount > 0) {
+      addBalance(amount);
+      setRechargeAmount('');
+      setShowRecharge(false);
+      setShowPaymentMethods(false);
+    }
+  };
 
   return (
-    <SafeAreaView style={{flex:1, padding:16, paddingBottom:24, backgroundColor: Colors.bg}} edges={["top"]}>
-      <View style={{flexDirection:'row', alignItems:'center', marginBottom:8, justifyContent:'space-between'}}>
-        <TouchableOpacity accessibilityLabel="Volver" onPress={()=> navigation.goBack()} hitSlop={{top:8,bottom:8,left:8,right:8}} style={{padding:6}}>
-          <Text style={{fontSize:18}}>←</Text>
-        </TouchableOpacity>
-        <Text style={{fontSize:18, fontWeight:'800', color: Colors.text}}>Mi Cartera</Text>
-        <View style={{width:24}} />
-      </View>
-      <View style={[styles.card, { backgroundColor: Colors.card, borderWidth:1, borderColor: Colors.border, borderRadius:16 }]}>
-        <Text style={{color: Colors.text, opacity:0.85}}>Saldo disponible</Text>
-        <Text style={{fontSize:28, fontWeight:'800', color: Colors.text}}>${walletBalance.toFixed(2)}</Text>
-        <View style={styles.optionsGrid}>
-          {[5,10,20].map(v => (
-            <TouchableOpacity key={v} style={styles.optionCard} onPress={()=> addBalance(v)}>
-              <Text style={{fontWeight:'800', color: Colors.black}}>+ ${v}</Text>
+    <>
+      <Modal visible={visible} animationType="slide" presentationStyle="pageSheet">
+        <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <Ionicons name="arrow-back" size={28} color={Colors.text} />
             </TouchableOpacity>
-          ))}
-          <TouchableOpacity style={[styles.optionCard, {backgroundColor: Colors.card, borderColor: Colors.border}]} onPress={()=> setOtherOpen(true)}>
-            <Text style={{fontWeight:'800', color: Colors.text}}>Otro</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <Text style={{fontWeight:'800', marginTop:16, marginBottom:8, color: Colors.text}}>Historial</Text>
-      <FlatList
-        data={walletHistory}
-        keyExtractor={(i)=> i.id}
-        renderItem={({item})=> (
-          <View style={[styles.row, { backgroundColor: Colors.card, borderWidth:1, borderColor: Colors.border }] }>
-            <Text style={{fontWeight:'700', color: Colors.text}}>{item.type === 'recarga' ? 'Recarga' : 'Consumo'}</Text>
-            <Text style={{color: Colors.text}}>${item.amount.toFixed(2)}</Text>
-            <Text style={{color: Colors.text, opacity:0.85}}>{new Date(item.at).toLocaleString()}</Text>
+            <Text style={styles.title}>Mi Cartera</Text>
+            <View style={{ width: 28 }} />
           </View>
-        )}
-        ListEmptyComponent={<Text style={{color: Colors.text, opacity:0.75}}>Sin movimientos.</Text>}
-        ItemSeparatorComponent={()=> <View style={{height:8}}/>}
-      />
 
-      <Modal visible={otherOpen} transparent animationType="fade" onRequestClose={()=> setOtherOpen(false)}>
-        <View style={{flex:1, backgroundColor:'rgba(0,0,0,0.25)', justifyContent:'center', padding:16}}>
-          <View style={{backgroundColor: Colors.card, borderRadius:16, padding:16}}>
-            <Text style={{fontWeight:'800', color: Colors.text, marginBottom:8}}>Ingresar otro monto</Text>
-            <TextInput
-              placeholder="$ Monto"
-              keyboardType="numeric"
-              value={otherAmount}
-              onChangeText={(t)=>{ setOtherAmount(t); setError(""); }}
-              placeholderTextColor="#9aa0a6"
-              style={{backgroundColor: Colors.card, color: Colors.text, borderWidth:1, borderColor: Colors.border, borderRadius:12, padding:12}}
-            />
-            {error ? <Text style={{color:'#ff3b30', marginTop:6}}>{error}</Text> : null}
-            <TouchableOpacity style={[styles.btn, {marginTop:12}]} onPress={()=>{
-              const v = Number(otherAmount);
-              if(Number.isNaN(v) || v <= 0){ setError('Ingresa un monto válido'); return; }
-              if(!card){ setError('Registra un método de pago antes de recargar'); return; }
-              setOtherOpen(false);
-              setProcessing('running');
-              setTimeout(()=> setProcessing('done'), 1200);
-              setTimeout(()=>{ addBalance(v); setProcessing('idle'); setOtherAmount(''); }, 2200);
-            }}>
-              <Text style={styles.btnText}>Aceptar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.btn, {marginTop:8, backgroundColor: Colors.card, borderWidth:1, borderColor: Colors.border}]} onPress={()=> setOtherOpen(false)}>
-              <Text style={{color: Colors.text, fontWeight:'700'}}>Cancelar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+          <ScrollView style={styles.content}>
+            <View style={styles.balanceCard}>
+              <Text style={styles.balanceLabel}>Balance disponible</Text>
+              <Text style={styles.balanceAmount}>${walletBalance.toFixed(2)}</Text>
+              <TouchableOpacity style={styles.rechargeButton} onPress={handleRechargePress}>
+                <Ionicons name="add-circle" size={20} color={Colors.black} />
+                <Text style={styles.rechargeButtonText}>Recargar ahora</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.infoCard}>
+              <Ionicons name="information-circle-outline" size={24} color={Colors.green} />
+              <Text style={styles.infoText}>
+                Recarga tu cartera para pagar tus rentas más rápido
+              </Text>
+            </View>
+          </ScrollView>
+        </SafeAreaView>
       </Modal>
 
-      <Modal visible={processing !== 'idle'} transparent animationType="fade">
-        <View style={{flex:1, backgroundColor:'rgba(0,0,0,0.25)', justifyContent:'center', alignItems:'center', padding:16}}>
-          <View style={{backgroundColor: Colors.card, borderRadius:16, padding:16, alignItems:'center', minWidth:220}}>
-            {processing === 'running' ? (
-              <>
-                <ActivityIndicator color={Colors.text} />
-                <Text style={{marginTop:10, color: Colors.text, fontWeight:'700'}}>Procesando pago…</Text>
-              </>
-            ) : (
-              <>
-                <Text style={{fontSize:20}}>✅</Text>
-                <Text style={{marginTop:8, color: Colors.text, fontWeight:'700'}}>Pago procesado</Text>
-              </>
+      {/* Recharge Modal */}
+      <Modal visible={showRecharge} animationType="slide" presentationStyle="pageSheet">
+        <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => setShowRecharge(false)} style={styles.closeButton}>
+              <Ionicons name="arrow-back" size={28} color={Colors.text} />
+            </TouchableOpacity>
+            <Text style={styles.title}>Recargar</Text>
+            <View style={{ width: 28 }} />
+          </View>
+
+          <ScrollView style={styles.content}>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Ingrese el monto de la recarga</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="$0.00"
+                placeholderTextColor="#888"
+                keyboardType="decimal-pad"
+                value={rechargeAmount}
+                onChangeText={setRechargeAmount}
+              />
+
+              <View style={styles.quickAmounts}>
+                {[5, 10, 20, 50].map((amount) => (
+                  <TouchableOpacity
+                    key={amount}
+                    style={styles.quickAmountButton}
+                    onPress={() => setRechargeAmount(amount.toString())}
+                  >
+                    <Text style={styles.quickAmountText}>${amount}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Seleccione el método de pago</Text>
+              <TouchableOpacity 
+                style={styles.paymentMethodButton}
+                onPress={handleSelectPaymentMethod}
+              >
+                {card ? (
+                  <>
+                    <Ionicons name="card" size={24} color={Colors.text} />
+                    <Text style={styles.paymentMethodText}>
+                      •••• {card.number.slice(-4)}
+                    </Text>
+                    <Ionicons name="chevron-forward" size={20} color={Colors.text} />
+                  </>
+                ) : (
+                  <>
+                    <Ionicons name="add-circle-outline" size={24} color={Colors.green} />
+                    <Text style={styles.paymentMethodTextGreen}>Agregar nueva tarjeta</Text>
+                    <Ionicons name="chevron-forward" size={20} color={Colors.green} />
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+
+            {rechargeAmount && parseFloat(rechargeAmount) > 0 && (
+              <TouchableOpacity 
+                style={styles.confirmButton}
+                onPress={handleConfirmRecharge}
+              >
+                <Text style={styles.confirmButtonText}>
+                  Confirmar recarga de ${parseFloat(rechargeAmount).toFixed(2)}
+                </Text>
+              </TouchableOpacity>
             )}
-          </View>
-        </View>
+          </ScrollView>
+        </SafeAreaView>
       </Modal>
-    </SafeAreaView>
+
+      {/* Payment Methods Modal */}
+      <PaymentMethodsScreen
+        visible={showPaymentMethods}
+        onClose={() => setShowPaymentMethods(false)}
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: Colors.white, padding:16, borderRadius:16, borderWidth:1, borderColor: Colors.grayBorder },
-  optionsGrid: { flexDirection:'row', gap:8, marginTop:12, flexWrap:'wrap' },
-  optionCard: { backgroundColor: Colors.neon, paddingVertical:12, paddingHorizontal:16, borderRadius:12, borderWidth:1, borderColor: Colors.black },
-  btn: { backgroundColor: Colors.black, paddingVertical:12, paddingHorizontal:12, borderRadius:12, alignItems:'center' },
-  btnText: { color: Colors.white, fontWeight:'800' },
-  row: { backgroundColor:'#fff', padding:12, borderRadius:12, borderWidth:1, borderColor:'#e0e0e0' }
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  closeButton: {
+    padding: 4,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.text,
+  },
+  content: {
+    flex: 1,
+    padding: 16,
+  },
+  balanceCard: {
+    backgroundColor: Colors.green,
+    borderRadius: 16,
+    padding: 24,
+    alignItems: 'center',
+    marginBottom: 16,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  balanceLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: Colors.black,
+    opacity: 0.8,
+    marginBottom: 8,
+  },
+  balanceAmount: {
+    fontSize: 48,
+    fontWeight: '900',
+    color: Colors.black,
+    marginBottom: 20,
+  },
+  rechargeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.white,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 10,
+    gap: 8,
+  },
+  rechargeButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.black,
+  },
+  infoCard: {
+    flexDirection: 'row',
+    backgroundColor: Colors.card,
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  infoText: {
+    flex: 1,
+    fontSize: 14,
+    color: Colors.text,
+    lineHeight: 20,
+  },
+  section: {
+    marginBottom: 24,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.text,
+    marginBottom: 16,
+  },
+  input: {
+    backgroundColor: Colors.card,
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 24,
+    fontWeight: '700',
+    color: Colors.text,
+    textAlign: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  quickAmounts: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
+  quickAmountButton: {
+    flex: 1,
+    backgroundColor: Colors.card,
+    borderRadius: 8,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  quickAmountText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: Colors.text,
+  },
+  paymentMethodButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.card,
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  paymentMethodText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.text,
+  },
+  paymentMethodTextGreen: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.green,
+  },
+  confirmButton: {
+    backgroundColor: Colors.green,
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+    marginTop: 24,
+    shadowColor: Colors.green,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+  confirmButtonText: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: Colors.black,
+  },
 });
-
-

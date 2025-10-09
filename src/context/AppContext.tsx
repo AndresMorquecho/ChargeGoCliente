@@ -22,6 +22,8 @@ type AppState = {
   setCard: (c: CardInfo | null) => void;
   isRegistered: boolean;
   setRegistered: (v: boolean) => void;
+  hasSeenOnboarding: boolean;
+  setHasSeenOnboarding: (v: boolean) => void;
   walletBalance: number;
   addBalance: (amount: number) => void;
   walletHistory: { id: string; type: 'recarga' | 'consumo'; amount: number; at: number }[];
@@ -37,6 +39,7 @@ const AppContext = React.createContext<AppState | undefined>(undefined);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [card, setCard] = React.useState<CardInfo | null>(null);
   const [isRegistered, setRegistered] = React.useState(false);
+  const [hasSeenOnboarding, setHasSeenOnboarding] = React.useState(false);
   const [walletBalance, setWalletBalance] = React.useState(0);
   const [walletHistory, setWalletHistory] = React.useState<{ id: string; type: 'recarga' | 'consumo'; amount: number; at: number }[]>([]);
   const [activeRental, setActiveRental] = React.useState<Rental | null>(null);
@@ -72,7 +75,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AppContext.Provider value={{ card, setCard, isRegistered, setRegistered, walletBalance, addBalance, walletHistory, activeRental, startRental, finishRental, rentals, addRental }}>
+    <AppContext.Provider value={{ card, setCard, isRegistered, setRegistered, hasSeenOnboarding, setHasSeenOnboarding, walletBalance, addBalance, walletHistory, activeRental, startRental, finishRental, rentals, addRental }}>
       {children}
     </AppContext.Provider>
   );
