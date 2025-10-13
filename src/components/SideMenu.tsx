@@ -278,9 +278,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   menuContainer: {
-    width: '90%', // ampliar de forma notoria
+    width: width * 0.85, // 85% del ancho de la pantalla - más cómodo
     backgroundColor: Colors.white,
-    flex: 1,
     justifyContent: 'space-between',
     shadowColor: Colors.black,
     shadowOffset: { width: 2, height: 0 },
