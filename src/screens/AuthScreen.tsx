@@ -17,9 +17,10 @@ import { useApp } from '../context/AppContext';
 interface Props {
   onSuccess: () => void;
   onClose?: () => void;
+  onOpenCamera?: () => void;
 }
 
-export default function AuthScreen({ onSuccess, onClose }: Props) {
+export default function AuthScreen({ onSuccess, onClose, onOpenCamera }: Props) {
   const [showEmailForm, setShowEmailForm] = useState(false);
   const [email, setEmail] = useState('');
   const [cedula, setCedula] = useState('');
@@ -33,6 +34,10 @@ export default function AuthScreen({ onSuccess, onClose }: Props) {
     // Simular login con Google
     setRegistered(true);
     onSuccess();
+    // Abrir cámara automáticamente después del registro
+    setTimeout(() => {
+      onOpenCamera?.();
+    }, 500);
   };
 
   const handleSendCode = () => {
@@ -49,6 +54,7 @@ export default function AuthScreen({ onSuccess, onClose }: Props) {
     // Generar código de 6 dígitos
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     setGeneratedCode(code);
+    setVerificationCode(code); // Pre-llenar automáticamente el código
     setShowCodeInput(true);
   };
 
@@ -56,6 +62,10 @@ export default function AuthScreen({ onSuccess, onClose }: Props) {
     if (verificationCode === generatedCode) {
       setRegistered(true);
       onSuccess();
+      // Abrir cámara automáticamente después del registro exitoso
+      setTimeout(() => {
+        onOpenCamera?.();
+      }, 500);
     } else {
       Alert.alert('Código incorrecto', 'El código ingresado no es válido');
     }
@@ -161,11 +171,6 @@ export default function AuthScreen({ onSuccess, onClose }: Props) {
                   Hemos enviado un código de verificación a:{'\n'}
                   <Text style={styles.emailHighlight}>{email}</Text>
                 </Text>
-
-                <View style={styles.codeDisplayContainer}>
-                  <Text style={styles.codeDisplayLabel}>Código enviado:</Text>
-                  <Text style={styles.codeDisplayValue}>{generatedCode}</Text>
-                </View>
 
                 <View style={styles.inputContainer}>
                   <Text style={styles.label}>Ingresa el código</Text>
@@ -372,25 +377,5 @@ const styles = StyleSheet.create({
   emailHighlight: {
     fontWeight: '700',
     color: Colors.green,
-  },
-  codeDisplayContainer: {
-    backgroundColor: Colors.green,
-    padding: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  codeDisplayLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: Colors.black,
-    opacity: 0.7,
-    marginBottom: 4,
-  },
-  codeDisplayValue: {
-    fontSize: 32,
-    fontWeight: '900',
-    color: Colors.black,
-    letterSpacing: 4,
   },
 });

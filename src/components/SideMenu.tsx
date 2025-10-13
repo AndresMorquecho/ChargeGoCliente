@@ -14,6 +14,8 @@ interface Props {
 
 export default function SideMenu({ visible, onClose, onNavigate, onInviteFriends }: Props) {
   const [currentView, setCurrentView] = React.useState<'main' | 'account' | 'help'>('main');
+  const [selectedLanguage, setSelectedLanguage] = React.useState('Español');
+  const [showLanguageDropdown, setShowLanguageDropdown] = React.useState(false);
 
   const handleNavigate = (screen: string) => {
     onNavigate(screen);
@@ -37,6 +39,16 @@ export default function SideMenu({ visible, onClose, onNavigate, onInviteFriends
 
   const handleHelpPress = () => {
     setCurrentView('help');
+  };
+
+  const handleLanguageSelect = (language: string) => {
+    setSelectedLanguage(language);
+    setShowLanguageDropdown(false);
+    // En un prototipo real, aquí se cambiaría el idioma de la app
+  };
+
+  const toggleLanguageDropdown = () => {
+    setShowLanguageDropdown(!showLanguageDropdown);
   };
 
   const renderMainView = () => (
@@ -74,19 +86,61 @@ export default function SideMenu({ visible, onClose, onNavigate, onInviteFriends
         </TouchableOpacity>
 
         <View style={styles.divider} />
-
-        <View style={styles.languageSection}>
-          <View style={styles.languageItem}>
-            <Ionicons name="globe-outline" size={24} color={Colors.text} />
-            <Text style={styles.languageLabel}>Idioma</Text>
-            <View style={styles.languageSelector}>
-              <Text style={styles.languageText}>Español</Text>
-              <Ionicons name="chevron-down" size={20} color={Colors.text} />
-            </View>
-          </View>
-          <Text style={styles.languageHint}>Inglés disponible próximamente</Text>
-        </View>
       </ScrollView>
+
+      {/* Idioma fijo al final */}
+      <View style={styles.languageSection}>
+        <View style={styles.languageItem}>
+          <Ionicons name="globe-outline" size={24} color={Colors.text} />
+          <Text style={styles.languageLabel}>Idioma</Text>
+          <TouchableOpacity 
+            style={styles.languageSelector} 
+            onPress={toggleLanguageDropdown}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.languageText}>{selectedLanguage}</Text>
+            <Ionicons 
+              name={showLanguageDropdown ? "chevron-up" : "chevron-down"} 
+              size={20} 
+              color={Colors.text} 
+            />
+          </TouchableOpacity>
+        </View>
+        
+        {showLanguageDropdown && (
+          <View style={styles.languageDropdown}>
+            <TouchableOpacity 
+              style={[
+                styles.languageOption,
+                selectedLanguage === 'Español' && styles.languageOptionSelected
+              ]}
+              onPress={() => handleLanguageSelect('Español')}
+            >
+              <Text style={[
+                styles.languageOptionText,
+                selectedLanguage === 'Español' && styles.languageOptionTextSelected
+              ]}>
+                🇪🇸 Español
+              </Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={[
+                styles.languageOption,
+                selectedLanguage === 'English' && styles.languageOptionSelected
+              ]}
+              onPress={() => handleLanguageSelect('English')}
+            >
+              <Text style={[
+                styles.languageOptionText,
+                selectedLanguage === 'English' && styles.languageOptionTextSelected
+              ]}>
+                🇺🇸 English
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
     </>
   );
 
@@ -224,8 +278,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   menuContainer: {
-    width: '78%', // 78% del ancho - balanceado
+    width: '90%', // ampliar de forma notoria
     backgroundColor: Colors.white,
+    flex: 1,
+    justifyContent: 'space-between',
     shadowColor: Colors.black,
     shadowOffset: { width: 2, height: 0 },
     shadowOpacity: 0.2,
@@ -335,11 +391,34 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text,
   },
-  languageHint: {
-    fontSize: 12,
-    color: Colors.text,
-    opacity: 0.5,
+  languageDropdown: {
     marginTop: 8,
-    fontStyle: 'italic',
+    backgroundColor: Colors.white,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  languageOption: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  languageOptionSelected: {
+    backgroundColor: Colors.green + '15', // 15% opacity
+  },
+  languageOptionText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.text,
+  },
+  languageOptionTextSelected: {
+    color: Colors.green,
+    fontWeight: '700',
   },
 });

@@ -43,6 +43,10 @@ function AppNavigator() {
     // El estado se actualiza en el contexto
   };
 
+  const handleOpenCamera = () => {
+    setShowCamera(true);
+  };
+
   const handleScanPress = () => {
     if (isRegistered) {
       setShowCamera(true);
@@ -89,7 +93,7 @@ function AppNavigator() {
 
       {/* Auth Modal */}
       <Modal visible={showAuth} animationType="slide" presentationStyle="pageSheet">
-        <AuthScreen onSuccess={handleAuthSuccess} onClose={handleCloseAuth} />
+        <AuthScreen onSuccess={handleAuthSuccess} onClose={handleCloseAuth} onOpenCamera={handleOpenCamera} />
       </Modal>
 
       {/* Camera Modal */}

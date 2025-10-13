@@ -18,7 +18,7 @@ const slides: OnboardingSlide[] = [
   {
     id: '1',
     iconName: 'map',
-    title: 'Localice la estación ChargeGo más cerca.',
+    title: 'Localice la estación ChargeGo más cercana.',
     isLast: false,
   },
   {
@@ -102,6 +102,16 @@ export default function OnboardingScreen({ onComplete }: Props) {
         keyExtractor={(item) => item.id}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
+        getItemLayout={(_, index) => ({
+          length: width,
+          offset: width * index,
+          index,
+        })}
+        initialScrollIndex={0}
+        scrollEventThrottle={16}
+        decelerationRate="fast"
+        snapToInterval={width}
+        snapToAlignment="start"
       />
 
       {/* Bottom section */}
@@ -138,7 +148,7 @@ const styles = StyleSheet.create({
   skipButton: {
     position: 'absolute',
     top: 60,
-    left: 20,
+    right: 20,
     zIndex: 10,
     padding: 8,
   },

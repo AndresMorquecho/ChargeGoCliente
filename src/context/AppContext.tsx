@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect } from "react";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type CardInfo = {
   holderName: string;
@@ -45,6 +46,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activeRental, setActiveRental] = React.useState<Rental | null>(null);
   const [rentals, setRentals] = React.useState<Rental[]>([]);
 
+  // Cargar estado de onboarding desde AsyncStorage
+  useEffect(() => {
+    const loadOnboardingState = async () => {
+      try {
+        const value = await AsyncStorage.getItem('hasSeenOnboarding');
+        if (value !== null) {
+          setHasSeenOnboarding(JSON.parse(value));
+        }
+      } catch (error) {
+        console.log('Error loading onboarding state:', error);
+      }
+    };
+    loadOnboardingState();
+  }, []);
+
+  // Guardar estado de onboarding en AsyncStorage
+  const handleSetHasSeenOnboarding = async (value: boolean) => {
+    try {
+      await AsyncStorage.setItem('hasSeenOnboarding', JSON.stringify(value));
+      setHasSeenOnboarding(value);
+    } catch (error) {
+      console.log('Error saving onboarding state:', error);
+    }
+  };
+
   const startRental = (station: string) => {
     const rental: Rental = {
       id: `r-${Date.now()}`,
@@ -75,7 +101,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AppContext.Provider value={{ card, setCard, isRegistered, setRegistered, hasSeenOnboarding, setHasSeenOnboarding, walletBalance, addBalance, walletHistory, activeRental, startRental, finishRental, rentals, addRental }}>
+    <AppContext.Provider value={{ card, setCard, isRegistered, setRegistered, hasSeenOnboarding, setHasSeenOnboarding: handleSetHasSeenOnboarding, walletBalance, addBalance, walletHistory, activeRental, startRental, finishRental, rentals, addRental }}>
       {children}
     </AppContext.Provider>
   );
