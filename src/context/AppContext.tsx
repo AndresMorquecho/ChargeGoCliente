@@ -25,6 +25,7 @@ type AppState = {
   setRegistered: (v: boolean) => void;
   hasSeenOnboarding: boolean;
   setHasSeenOnboarding: (v: boolean) => void;
+  resetOnboarding: () => void;
   walletBalance: number;
   addBalance: (amount: number) => void;
   walletHistory: { id: string; type: 'recarga' | 'consumo'; amount: number; at: number }[];
@@ -50,12 +51,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const loadOnboardingState = async () => {
       try {
-        const value = await AsyncStorage.getItem('hasSeenOnboarding');
-        if (value !== null) {
-          setHasSeenOnboarding(JSON.parse(value));
+        // En desarrollo, siempre mostrar el onboarding
+        // En producción, cargar desde AsyncStorage
+        if (__DEV__) {
+          setHasSeenOnboarding(false);
+        } else {
+          const value = await AsyncStorage.getItem('hasSeenOnboarding');
+          if (value !== null) {
+            setHasSeenOnboarding(JSON.parse(value));
+          }
         }
       } catch (error) {
         console.log('Error loading onboarding state:', error);
+        setHasSeenOnboarding(false);
       }
     };
     loadOnboardingState();
@@ -68,6 +76,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setHasSeenOnboarding(value);
     } catch (error) {
       console.log('Error saving onboarding state:', error);
+    }
+  };
+
+  // Resetear onboarding (para desarrollo/testing)
+  const resetOnboarding = async () => {
+    try {
+      await AsyncStorage.removeItem('hasSeenOnboarding');
+      setHasSeenOnboarding(false);
+    } catch (error) {
+      console.log('Error resetting onboarding state:', error);
     }
   };
 
@@ -101,7 +119,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AppContext.Provider value={{ card, setCard, isRegistered, setRegistered, hasSeenOnboarding, setHasSeenOnboarding: handleSetHasSeenOnboarding, walletBalance, addBalance, walletHistory, activeRental, startRental, finishRental, rentals, addRental }}>
+    <AppContext.Provider value={{ card, setCard, isRegistered, setRegistered, hasSeenOnboarding, setHasSeenOnboarding: handleSetHasSeenOnboarding, resetOnboarding, walletBalance, addBalance, walletHistory, activeRental, startRental, finishRental, rentals, addRental }}>
       {children}
     </AppContext.Provider>
   );
